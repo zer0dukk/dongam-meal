@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동암고 급식</title>
+<meta name="claude:search" content="동암고등학교 급식 앱. 오늘의 중식과 석식을 스테인리스 식판 모양 칸에 밥, 국, 반찬, 디저트별로 담아 보여준다. 이번 달 달력, 인기 급식 예상, 자주 나오는 메뉴, 메뉴 검색, 알레르기 표시 기능이 있는 학교 식단표.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7efec,#151b1f);--ink:light-dark(#1d2a33,#eef2f4);--sub:light-dark(#5b6b73,#9aa8b0);--steel:light-dark(#d9dee2,#3a4249);--steel2:light-dark(#b7bec5,#262c31);--well:light-dark(#f3f5f6,#20262b);--rule:light-dark(#c3ccd0,#333c42);--lunch:light-dark(#d9412b,#ff7a64);--dinner:light-dark(#2b3d7a,#8ea6ff);--tag:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--dinner);outline-offset:2px}
+.j{font-family:"Jua","Pretendard Variable",sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;padding-top:16px}
+header b{font-size:17px}
+#clock{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--rule);margin-top:8px}
+nav button{flex:none;background:none;border:0;min-height:46px;padding:0 12px;cursor:pointer;color:var(--sub);font-size:16px;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button.on{color:var(--ink);border-color:var(--ink);font-weight:700}
+main{padding:18px 0 48px}
+.note{color:var(--sub);font-size:14px}
+</style>
+<div class="wrap">
+<header><b>동암고 급식</b><span class="note">12월 식단</span><span id="clock"></span></header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+</div>
+<style>
+.dbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.dbar h1{margin:0;font-size:clamp(34px,5.4vw,58px);line-height:1.05}
+.dbar .rel{display:block;font-size:15px;color:var(--sub);font-family:"Pretendard Variable",sans-serif;margin-top:4px;min-height:1.4em}
+.dbar .rel a{color:var(--dinner)}
+.dbar .sp{flex:1}.btns{display:flex;gap:8px}
+.nb{background:var(--steel);border:0;min-width:46px;height:46px;border-radius:23px;cursor:pointer;font-size:20px;padding:0 14px;color:var(--ink)}
+.nb.t{font-size:15px}
+.trays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 28px}
+@media(max-width:820px){.trays{grid-template-columns:minmax(0,1fr)}}
+.meal{--c:var(--lunch)}.meal.dn{--c:var(--dinner)}
+.mh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.mh h2{margin:0;font-size:30px;color:var(--c)}
+.now{font-size:14px;font-weight:700;color:var(--c)}
+.now::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.tray{position:relative;background:linear-gradient(160deg,var(--steel),var(--steel2));border-radius:28px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;box-shadow:inset 0 2px 0 rgb(255 255 255/.5),0 10px 24px -14px rgb(30 45 55/.55)}
+.meal.go .tray{outline:3px solid var(--c);outline-offset:4px}
+.cell{background:var(--well);border-radius:16px;padding:12px 12px 14px;box-shadow:inset 0 3px 6px rgb(40 55 65/.18);display:flex;flex-direction:column;gap:8px;min-height:120px}
+.rice{grid-column:span 1;border-radius:18px 18px 18px 30px;min-height:150px}
+.bowl{grid-column:span 2;border-radius:18px 18px 30px 18px;min-height:150px}
+.cell .k{font-size:12px;color:var(--sub);font-weight:600}
+.it{font-size:clamp(20px,2.3vw,27px);line-height:1.15;word-break:keep-all;overflow-wrap:break-word}
+.big .it{font-size:clamp(26px,3.6vw,44px)}
+.it.st{font-size:16px;color:var(--sub);font-family:"Pretendard Variable",sans-serif;font-weight:600}
+.it small{display:block;font:400 12px/1.35 "Pretendard Variable",sans-serif;color:var(--sub);margin-top:3px}
+.it.warn,.it.warn small{color:var(--lunch)}
+.it.fav::after{content:" ♥";color:var(--lunch);font-size:.7em}
+.sticker{position:absolute;top:-16px;right:18px;background:var(--tag);color:#3a2b00;padding:6px 12px;border-radius:6px;transform:rotate(4deg);font-size:15px;box-shadow:0 3px 8px -3px rgb(0 0 0/.35)}
+.cups{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cup{background:var(--well);border:2px solid var(--steel2);border-radius:999px;padding:6px 14px;font-size:17px}
+.cup small{color:var(--sub);font:400 12px "Pretendard Variable",sans-serif;margin-left:4px}
+.none{grid-column:1/-1;min-height:200px;display:grid;place-items:center;color:var(--sub);font-size:20px;background:var(--well);border-radius:18px;box-shadow:inset 0 3px 6px rgb(40 55 65/.18)}
+.bf{margin-top:28px;color:var(--sub);font-size:15px;max-width:70ch}
+@media(max-width:520px){.tray{gap:8px;padding:10px;border-radius:22px}.cell{padding:9px;min-height:96px}.rice,.bowl{min-height:120px}.it{font-size:19px}}
+</style>
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px 40px}
+section h3{font-size:22px;margin:0 0 6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:center}
+.row>div:first-child{flex:1}
+.row.click{cursor:pointer}
+.row .n{font-size:15px;color:var(--sub);white-space:nowrap}
+.bar{height:6px;background:var(--steel);border-radius:3px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lunch)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:4px;background:var(--steel);margin:4px 4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:42px;padding:0 14px;border-radius:21px;background:var(--well);border:1px solid var(--rule);cursor:pointer;font-size:15px;display:inline-flex;align-items:center}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+span.chip{cursor:default}
+input.q{width:100%;min-height:50px;padding:10px 16px;border-radius:14px;background:var(--well);border:1px solid var(--rule);font-size:17px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{color:var(--sub);text-align:center;font-size:13px;padding-bottom:4px}
+.c{display:flex;flex-direction:column;align-items:stretch;text-align:left;font:inherit;font-size:12px;color:var(--ink);background:var(--well);border:2px solid transparent;border-radius:10px;min-height:96px;padding:6px 7px;cursor:pointer;overflow:hidden}
+.c.x{background:transparent;cursor:default}
+.c.today{border-color:var(--ink)}
+.c b{display:flex;justify-content:space-between;font-size:16px}
+.c .l,.c .d2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;margin-top:3px}
+.c .l{color:var(--lunch)}.c .d2{color:var(--dinner)}
+.c .star{background:var(--tag);color:#3a2b00;border-radius:3px;font-size:11px;padding:0 4px;font-family:"Pretendard Variable",sans-serif;font-weight:700}
+@media(max-width:600px){.c{min-height:74px;font-size:11px;padding:4px}.c .l,.c .d2{-webkit-line-clamp:3}}
+</style>
+<script>
+{
+const RAW={
+"01":{"조식":["친환경혼합잡곡밥 (5)","고사리육개장","동태살콩나물찜 (5)","마늘한입까스 (1.5.6.10)","배추김치 (9)","바나나"],"중식":["참치김치덮밥 (5.9.16.18)","미니쌀버거 (1.2.5.6.10.12.13.18)","미소된장국 (5.6)","투움바스파게티 (1.2.5.6.9.10.13.16)","콘크런치치킨팝콘 (2.4.5.6.15)","배추김치 (9)"],"석식":["김밥볶음밥 (1.2.5.6.10.15.16)","유부맑은국 (5.6.7.9.13.18)","깻잎전 (1.5.6.10.15.16)","김부각 (5.6)","닭장각구이 (5.6.12.13.15)","타코야끼 (1.5.6.13)","배추김치 (9)"]},
+"02":{"조식":["친환경혼합잡곡밥 (5)","사골곰국 (13.16)","삶은계란 (1)","낙지볶음 (12.13)","미트볼조림 (1.2.5.6.10.15.16)","배추김치 (9)","핫초코 (5)"],"중식":["친환경혼합잡곡밥 (5)","소고기미역국 (16)","게살오이샐러드(self) (1.5.8)","해물볶음우동 (5.6.13)","구운돈까스/소스 (1.5.6.10.12.13.18)","두부양념구이 (5)","깍두기 (9)"],"석식":["친환경혼합잡곡밥 (5)","체다치즈소시지찰도그","된장찌개 (5.6.9)","고기완자전","삼겹살구이 (10)","배추김치 (9)","아이스슈 (1.2.5.6)"]},
+"03":{"조식":["친환경혼합잡곡밥 (5)","소고기무국 (16)","쥐포조림 (13)","훈제오리/머스터드 (1.5.6.13)","크로켓 (1.5.6)","배추김치 (9)","카스테라인절미"],"중식":["친환경혼합잡곡밥 (5)","만두국 (1.5.6.9.10.16.18)","소세지야채볶음 (2.5.6.10.15.16)","잡채 (5.6.10.13)","치즈불닭 (2.5.6.13.15)","배추김치 (9)","귤"],"석식":["미니밥","통살새우타코","떡라면 (1.2.5.6.9.10.15.16.18)","옥수수전 (1.5.6)","배추김치 (9)","요구르트 (2)"]},
+"04":{"조식":["미니밥","김가루떡국 (1.9)","감자조림 (5.6.13)","에그토르티야 (1.2.5.6.10.12.13.15.16.18)","배추김치 (9)","초콜릿건망고","오렌지"],"중식":["친환경혼합잡곡밥 (5)","순두부찌개 (5.9.10.18)","숙주나물(self)","돈육김치찜 (5.9.10)","배추김치 (9)","칠리스골든치즈바","상하목장요거트"],"석식":["친환경혼합잡곡밥 (5)","알리오올리오펜네 (1.5.6.9.12.13.18)","낙지연포탕 (18)","제육볶음 (5.6.10)","에그랑땡 (1.2.5.6.10.15.16)","배추김치 (9)","콘크림스프크리스피롤"]},
+"07":{"조식":["친환경혼합잡곡밥 (5)","참치김치찌개 (5.9.16.18)","고기완자전","배추김치 (9)","불고기치즈부리또","초코청크쿠키 (1.2.5.6)","식혜"],"중식":["닭갈비덮밥 (5.6.13.15)","유부된장국 (5.6.9)","양배추찜/양념장(self)","김치만두 (1.5.6.10.18)","뿌링클찰호떡 (1.2.5.6)","배추김치 (9)","푸실리샐러드 (1.5.6)"],"석식":["미니밥","해물칼국수 (6.9.17.18)","주꾸미돈육볶음 (5.6.10)","통살등심고기튀김 (5)","스테이크볼꼬치 (1.2.5.6.10.12.16)","배추김치 (9)"]},
+"08":{"조식":["친환경혼합잡곡밥 (5)","옹심이국 (17)","자메이카통닭다리스테이크","배추김치 (9)","츄러스초코크림과자","그래놀라/우유 (2.5.6)","사과"],"중식":["친환경혼합잡곡밥 (5)","김치콩나물국 (5.9)","쫄면야채무침 (5.6.13)","청양풍돼지불고기 (6.10.12.13)","볼어묵볶음 (1.5.6)","배추김치 (9)","마카롱 (1.2.5.6)"],"석식":["새우볶음밥 (5.9.12.13)","오븐스파게티 (1.2.5.6.10.12.13.15.16)","우동국 (1.2.5.6.7.9.13.18)","겉바속쫀떡꼬치","삼치양념구이 (5.6.13)","배추김치 (9)","스틱자반"]},
+"09":{"조식":["미니밥","전복죽 (18)","우리찹쌀슈크림꽈배기 (1.2.5.6)","목살양념구이 (5.6.10.12.13.16)","배추김치 (9)","연두부/양념장 (5.6)"],"중식":["친환경혼합잡곡밥 (5)","남도물갈비 (5.6.13.18)","꽈리고추돈육장조림 (5.6.10)","콘크림치킨오븐구이 (15)","배추김치 (9)","호떡볼"],"석식":["친환경혼합잡곡밥 (5)","장터국밥 (2.5.6.10.13.16)","부추겉절이","떡매갈비지짐","불닭퀘사디아 (1.2.5.6.10.15.16)","배추김치 (9)","플레인요구르트 (2)"]},
+"10":{"조식":["친환경혼합잡곡밥 (5)","차돌박이된장국 (5.6.9.13.16)","진미채초무침 (17)","미트볼그라탕 (1.2.5.6.10.12.13.15.16)","쫀득감자돼지후라이","배추김치 (9)","찐고구마"],"중식":["친환경혼합잡곡밥 (5)","치즈크러스트피자 (1.2.5.6.10.12.13.15.16)","동태찌개 (9)","오이무침 (13)","훈제오리야채볶음","김말이 (1.5.6.16)","배추김치 (9)"],"석식":["친환경혼합잡곡밥 (5)","꽃게탕 (8)","마늘보쌈/쌈장 (10)","김치볶음 (9)","해물야채전 (1.6.9.13.17)","옥수수콘치즈구이 (2)","깍두기 (9)"]},
+"11":{"조식":["미니밥","단호박죽","불고기미니전병","데리야끼닭갈비 (5.6.13.15)","배추김치 (9)","모닝빵/잼 (1.2.5.6.13)","유자차 (13)"],"중식":["미니밥","잔치국수 (1.5.6.9)","치폴레핫도그","두끼떡볶이 (1.5.6.13)","찐순대","배추김치 (9)"]},
+"14":{"조식":["미니밥","포크볼스프커리","애호박전","소이허니순살 (5)","배추김치 (9)","아몬드후레이크/우유 (2.5.6)","귤"],"중식":["친환경혼합잡곡밥 (5)","짬뽕국 (6.9.10.13.17.18)","감자뇨끼 (1.2.5.6.10.13.16)","꼬지어묵 (1.5.6)","탕수육 (5)","배추김치 (9)","바나나"],"석식":["땡초데리야끼김주먹밥 (1.2.5.6.9.13.16.18)","짜장면 (5.6.10.13.16)","핫크리스피햄버거 (1.2.5.6.12.15)","계란파국 (1)","파김치 (9)"]},
+"15":{"조식":["떡갈비마요 (1.2.5.6.10.12.13.15.16)","불낙찌개 (16)","참나물전 (1.5.6)","크리스피돈강정 (2.5.6.10)","한입핫도그","배추김치 (9)"],"중식":["친환경혼합잡곡밥 (5)","들기름막국수 (3.5.6.13)","부대찌개 (1.2.5.6.9.10.13.15.16)","시금치나물(self)","닭볶음탕 (5.6.13.15)","배추김치 (9)","블루베리파이"],"석식":["친환경혼합잡곡밥 (5)","닭개장 (15)","건파래볶음 (13)","왕돈까스 (1.2.5.6.10.12.13.16.18)","배추김치 (9)","양념감자 (5.6)"]},
+"16":{"조식":["친환경혼합잡곡밥 (5)","소고기버섯국 (16)","돈육버섯장조림 (5.6.10)","깐풍육 (5)","배추김치 (9)","찹쌀치즈바 (1.2.5.6)","배"],"중식":["카레라이스 (2.5.6.10.12.13.16.18)","아욱국 (5.6)","계란찜 (1)","메밀김치전병 (2.3.5.6.16.18)","오코노미야끼 (1.5)","배추김치 (9)","양념깻잎지"],"석식":["친환경혼합잡곡밥 (5)","돈육김치찌개 (5.9.10)","등갈비구이 (5.6.10.12.13)","바질펜네파스타 (1.5.6.9.10.12.13)","치즈볼 (12)","배추김치 (9)"]},
+"17":{"조식":["미니밥","옥수수스프 (2.5.6.16)","멘츠까스 (1.5.6.10.12.13.18)","고구마맛탕 (5.13)","배추김치 (9)","텐더또띠아스낵랩 (1.2.5.6.12.15)","토핑 (2)"],"중식":["미니밥","어묵우동 (1.2.5.6.7.9.13.18)","반쪽고추튀김","언양식불고기 (1.2.5.6.10.15.16)","배추김치 (9)","파인애플"],"석식":["친환경혼합잡곡밥 (5)","순대국 (10.13)","오리주물럭","쫀득홍게전 (5.6.12.13)","배추김치 (9)","밀크초코아이스크림"]},
+"18":{"조식":["친환경혼합잡곡밥 (5)","초코찰보루빵","콩나물국 (5)","오징어볶음 (17)","혼합멸치볶음","돈갈비살짜조 (5.6.10.15.16)","배추김치 (9)"],"중식":["친환경혼합잡곡밥 (5)","수제비국 (5.6)","찐두부/볶음김치 (5.9)","불고기양배추전 (1.2.5.6.10.15.16.18)","닭강정 (5.6.12.13.15)","배추김치 (9)"],"석식":["친환경혼합잡곡밥 (5)","마라탕","베이컨오믈렛 (1.2.5.6.10.12.13.15.16)","꿔바로우 (1.5.6.10)","비비고군만두","배추김치 (9)"]},
+"21":{"조식":["미니밥","낙지김치죽 (5.9)","허브치킨플레로티 (15)","소시지또띠아롤 (1.2.5.6.10.15.16)","배추김치 (9)","망고요구르트"],"중식":["미니밥","쌀국수 (5.6.15.16.18)","야채춘권 (1.5.6.10)","양송이크림직화함박","배추김치 (9)","양념감자 (5.6)","딸기"],"석식":["참치마요덮밥 (1.5.16.18)","겉바속쫄핫도그","어묵국 (1.5.6)","깡총함박","로제떡볶이 (5.10.12.13)","배추김치 (9)"]},
+"22":{"조식":["친환경혼합잡곡밥 (5)","육개장 (16)","진미채조림 (17)","통살새우까스/칠리S (5)","배추김치 (9)","갈릭파이 (1.2.5.6)","얼라이브자몽"],"중식":["친환경혼합잡곡밥 (5)","황치즈도넛","북어무국 (5.9)","돼지갈비찜 (10)","케이준샐러드 (1.2.5.6)","배추김치 (9)","요구르트 (2)"],"석식":["소불고기덮밥 (16)","얼큰감자국 (9)","김치전 (1.6.9)","소떡소떡 (1.5.6.10.12.13.15.16)","배추김치 (9)","사과즙주스"]},
+"23":{"조식":["친환경혼합잡곡밥 (5)","사골떡국 (13.16)","돈육김치찜 (5.9.10)","생선까스 (1.5.6.13)","배추김치 (9)","바삭칩","키위"],"중식":["친환경혼합잡곡밥 (5)","브라우니케익","부대볶음 (1.2.5.6.9.10.13.15.16)","미역국 (5.6.9)","꽃맛살샐러드 (1.5.6.8.12.13.18)","프링글고추순살닭구이 (15)","깍두기 (9)"],"석식":["밥버거 (1.2.5.6.9.10.13.15.16.18)","팽이버섯장국 (5.6.9)","오징어튀김 (5)","구운돈까스/소스 (1.5.6.10.12.13.18)","깍두기 (9)","망고푸딩"]},
+"24":{"조식":["친환경혼합잡곡밥 (5)","모짜렐라붕어빵","닭곰탕 (15)","시금치프리타타 (1.2.9.12)","토마토소스츠쿠네 (5.6.13)","배추김치 (9)","짜요짜요 (2)"]}
+};
+const YM="202612",DAYS={};for(const k in RAW)DAYS[YM+k]=RAW[k];
+const AL={1:"난류",2:"우유",3:"메밀",4:"땅콩",5:"대두",6:"밀",7:"고등어",8:"게",9:"새우",10:"돼지고기",11:"복숭아",12:"토마토",13:"아황산류",14:"호두",15:"닭고기",16:"쇠고기",17:"오징어",18:"조개류",19:"잣"};
+const KW={"마라":6,"탕후루":6,"치킨":5,"닭강정":5,"돈까스":5,"돈가스":5,"피자":5,"햄버거":5,"버거":5,"떡볶이":5,"탕수육":5,"꿔바로우":5,"등갈비":5,"스테이크":4,"까스":4,"짜장":4,"짬뽕":4,"라면":4,"핫도그":4,"찰도그":4,"스파게티":4,"파스타":4,"펜네":4,"그라탕":4,"삼겹":4,"갈비":4,"닭갈비":4,"소떡":4,"아이스크림":4,"아이스슈":4,"쌀국수":4,"부리또":3,"퀘사디아":3,"타코":3,"함박":3,"불고기":3,"제육":3,"순살":3,"팝콘":3,"만두":3,"볶음밥":3,"우동":3,"쫄면":3,"막국수":3,"닭볶음탕":3,"튀김":3,"도넛":3,"츄러스":3,"마카롱":3,"케익":3,"브라우니":3,"치즈볼":3,"오코노미야끼":3,"주먹밥":2,"덮밥":2,"카레":2,"오리":2,"치즈":2,"파이":2,"푸딩":2,"호떡":2,"딸기":2,"망고":2,"순대":2,"김말이":2,"어묵":1,"요구르트":1,"요거트":1,"주스":1,"나물":-1,"시금치":-1,"생선":-1,"삼치":-1,"멸치":-0.5,"숙주":-0.5};
+const STAPLE=/^(친환경)?(혼합)?(잡곡|흑미|현미|백미|쌀|미니)*밥$|^(배추|파|총각|열무)?김치$|^깍두기$/;
+const RX={
+ bowl:/(국|찌개|탕|개장|스프|곰탕|국밥|죽|국수|우동|라면|짬뽕|칼국수|쌀국수|짜장면|막국수)$/,
+ rice:/(밥|라이스|덮밥|볶음밥|주먹밥|밥버거)$/,
+ kim:/(김치|깍두기|겉절이|석박지|깻잎지)$/,
+ cup:/(아이스크림|아이스슈|케익|케이크|쿠키|파이$|푸딩|도넛|마카롱|주스|요구르트|요거트|호떡|치즈바|브라우니|식혜|크리스피롤|^(귤|사과|배|바나나|딸기|오렌지|파인애플|키위)$)/
+};
+const W="일월화수목금토";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st={get(k,d){try{const v=JSON.parse(localStorage.getItem("dm_"+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem("dm_"+k,JSON.stringify(v))}catch(e){}}};
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+const toD=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));
+const nice=s=>{const d=toD(s);return `${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`};
+const short=s=>{const d=toD(s);return `${d.getMonth()+1}/${d.getDate()} (${W[d.getDay()]})`};
+const split=it=>{const m=it.match(/^(.*?)\s*\(([\d.\s]+)\)\s*$/);return m?[m[1].trim(),m[2].match(/\d+/g).map(Number)]:[it.trim(),[]]};
+const clean=n=>n.replace(/\((self|셀프)\)/ig,"").trim();
+const norm=n=>clean(n).replace(/\s/g,"");
+const isSt=n=>STAPLE.test(norm(n));
+function iscore(n){n=norm(n);let b=0,g=0;for(const k in KW)if(n.includes(k)){const w=KW[k];if(w>b)b=w;if(w<g)g=w}return b>0?b:g}
+const mscore=items=>{let t=0,h=[];for(const it of items){const n=split(it)[0],s=iscore(n);t+=s;if(s>=3)h.push(clean(n))}return[Math.round(t*10)/10,h]};
+function slot(n){n=norm(n);if(RX.kim.test(n))return"kim";if(RX.cup.test(n))return"cup";if(RX.bowl.test(n))return"bowl";if(RX.rice.test(n))return"rice";return"side"}
+
+const ENT=[];for(const d of Object.keys(DAYS).sort())for(const m of["중식","석식"])if(DAYS[d][m]){const[s,h]=mscore(DAYS[d][m]);ENT.push({d,m,s,h})}
+const SC={};ENT.forEach(e=>SC[e.d+e.m]=e.s);
+const sorted=[...ENT].sort((a,b)=>b.s-a.s);
+const CUT=sorted.length?sorted[Math.max(0,Math.floor(sorted.length/5)-1)].s:99;
+const isHot=(d,m)=>SC[d+m]!=null&&SC[d+m]>=CUT&&SC[d+m]>0;
+const FREQ=(()=>{const c={};for(const d in DAYS)for(const m of["중식","석식"])for(const it of DAYS[d][m]||[]){const n=split(it)[0];if(isSt(n))continue;const k=norm(n);c[k]??={name:clean(n),n:0,l:0,dn:0,days:[]};c[k].n++;m==="중식"?c[k].l++:c[k].dn++;c[k].days.push(d)}return Object.values(c)})();
+const GROUPS=[["국·찌개·탕",/(국|찌개|탕|개장|스프|곰탕)$/],["면 요리",/(면|국수|우동|라면|파스타|스파게티|펜네|짬뽕|쫄면|칼국수)/],["튀김·까스",/(까스|튀김|강정|팝콘|후라이|크리스피|김말이)/],["고기 메인",/(불고기|제육|갈비|삼겹|보쌈|주물럭|닭|돈육|등갈비|함박|스테이크)/],["디저트·음료",/(아이스|케익|쿠키|파이|푸딩|도넛|마카롱|주스|요구르트|요거트|슈|호떡|치즈바|브라우니)/],["과일",/^(귤|사과|배|바나나|딸기|오렌지|파인애플|키위)$/]];
+const GC=GROUPS.map(([g,rx])=>{let n=0;for(const d in DAYS)for(const m of["중식","석식"])for(const it of DAYS[d][m]||[])if(rx.test(norm(split(it)[0])))n++;return[g,n]});
+
+let S={tab:"today",date:null,myAl:st.get("al",[]),fav:st.get("fav",[]),big:st.get("big",false),q:""};
+const TABS=[["today","오늘"],["month","이번 달"],["hot","인기 예상"],["freq","자주 나오는 메뉴"],["search","검색"],["set","설정"]];
+const today=()=>ymd(new Date());
+function defDate(){const n=new Date();if(n.getHours()*60+n.getMinutes()>=19*60+30)n.setDate(n.getDate()+1);let s=ymd(n);if(s<YM+"01"||s>YM+"31")s=Object.keys(DAYS).sort()[0];return s}
+function nowMeal(s){const n=new Date();if(s!==ymd(n))return null;const m=n.getHours()*60+n.getMinutes();return m<13*60+30?"중식":m<19*60+30?"석식":null}
+
+function item(it){const[n,al]=split(it),warn=al.some(a=>S.myAl.includes(a)),fav=S.fav.some(f=>f&&norm(n).includes(f));
+  return `<div class="it j ${isSt(n)?"st":""} ${warn?"warn":""} ${fav?"fav":""}">${esc(clean(n))}${al.length?`<small>${warn?"알레르기 주의: ":""}${al.map(a=>AL[a]).join(", ")}</small>`:""}</div>`}
+function tray(day,m,s){
+  const items=day?.[m],go=nowMeal(s)===m;
+  let h=`<div class="meal ${m==="석식"?"dn":""} ${go?"go":""}"><div class="mh"><h2 class="j">${m}</h2>${go?'<span class="now">지금 먹을 차례</span>':""}</div><div class="tray">`;
+  if(!items)return h+`<div class="none j">급식이 없는 날이에요</div></div></div>`;
+  const b={side:[],kim:[],cup:[],bowl:[],rice:[]};items.forEach(it=>b[slot(split(it)[0])].push(it));
+  b.side.sort((x,y)=>iscore(split(y)[0])-iscore(split(x)[0]));
+  const top=[[],[],[]];b.side.forEach((it,i)=>top[b.side.length>=3?i%3:i].push(it));b.kim.forEach(it=>top[2].push(it));
+  h+=(isHot(s,m)?'<span class="sticker j">특식 예감</span>':"")+top.map(c=>`<div class="cell">${c.map(item).join("")}</div>`).join("");
+  h+=`<div class="cell rice">${b.rice.map(item).join("")||'<span class="k">밥 없음</span>'}</div><div class="cell bowl">${b.bowl.map(item).join("")||'<span class="k">국 없음</span>'}</div></div>`;
+  if(b.cup.length)h+=`<div class="cups">${b.cup.map(it=>{const[n,al]=split(it);return `<span class="cup j">${esc(clean(n))}${al.length?`<small>${al.map(a=>AL[a]).join(", ")}</small>`:""}</span>`}).join("")}</div>`;
+  return h+"</div>";
+}
+function vToday(){
+  S.date??=defDate();const day=DAYS[S.date],t=today(),tm=ymd(new Date(Date.now()+864e5));
+  const lab=S.date===t?"오늘":S.date===tm?"내일":"";
+  const back=S.date!==t&&DAYS[t]?`<a href="#" data-a="home">오늘로 돌아가기</a>`:"";
+  return `<div class="dbar"><h1 class="j">${nice(S.date)}<span class="rel">${lab}${lab&&back?", ":""}${back}</span></h1><span class="sp"></span>
+  <span class="btns"><button class="nb" data-a="prev" aria-label="이전 날">‹</button><button class="nb" data-a="next" aria-label="다음 날">›</button><button class="nb t" data-a="nextmeal">다음 급식일</button></span></div>
+  <div class="trays ${S.big?"big":""}">${tray(day,"중식",S.date)}${tray(day,"석식",S.date)}</div>
+  ${day?.["조식"]?`<p class="bf">아침에는 ${day["조식"].map(i=>esc(clean(split(i)[0]))).join(", ")}</p>`:""}`;
+}
+function vMonth(){
+  const f=new Date(2026,11,1),t=today();let c=[...W].map(w=>`<div class="h">${w}</div>`).join("");
+  for(let i=0;i<f.getDay();i++)c+=`<div></div>`;
+  for(let d=1;d<=31;d++){const s=YM+String(d).padStart(2,"0"),v=DAYS[s];
+    const mn=k=>(v?.[k]||[]).map(i=>clean(split(i)[0])).filter(n=>!isSt(n)).slice(0,2).join(", ");
+    const hot=isHot(s,"중식")||isHot(s,"석식");
+    c+=v?`<button class="c ${s===t?"today":""}" data-d="${s}"><b class="j">${d}${hot?'<span class="star">특식</span>':""}</b>${v["중식"]?`<div class="l">${esc(mn("중식"))}</div>`:""}${v["석식"]?`<div class="d2">${esc(mn("석식"))}</div>`:""}</button>`:`<div class="c x ${s===t?"today":""}"><b class="j">${d}</b></div>`}
+  return `<div class="dbar"><h1 class="j">2026년 12월</h1></div><div class="cal">${c}</div>
+  <p class="note">빨간 글씨는 중식, 파란 글씨는 석식이에요. 날짜를 누르면 식판으로 크게 볼 수 있어요.</p>`;
+}
+const drow=(x,max)=>`<div class="row click" data-d="${x.d}"><div><b>${short(x.d)} ${x.m}</b><div>${x.h.map(h=>`<span class="tag">${esc(h)}</span>`).join("")}</div><div class="bar"><i style="width:${Math.max(4,x.s/max*100)}%"></i></div></div><div class="n">${x.s}점</div></div>`;
+function vHot(){
+  const max=Math.max(1,sorted[0]?.s||1),t=today(),up=sorted.filter(x=>x.d>=t).slice(0,5);
+  const pm={};ENT.forEach(e=>DAYS[e.d][e.m].forEach(it=>{const n=split(it)[0],s=iscore(n);if(s>=4)pm[norm(n)]=[clean(n),s]}));
+  const gmax=Math.max(...GC.map(g=>g[1]));
+  return `<div class="dbar"><h1 class="j">이번 달 기대되는 급식</h1></div><div class="cols">
+  <section><h3 class="j">남은 날 중에서</h3>${up.map(x=>drow(x,max)).join("")||'<p class="note">이번 달 남은 중식·석식이 없어요.</p>'}
+   <h3 class="j" style="margin-top:28px">이번 달 전체 순위</h3>${sorted.slice(0,8).map(x=>drow(x,max)).join("")}</section>
+  <section><h3 class="j">인기 예상 메뉴</h3><div class="chips">${Object.values(pm).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([n])=>`<span class="chip">${esc(n)}</span>`).join("")}</div>
+   <h3 class="j" style="margin-top:28px">이번 달 메뉴 구성</h3>${GC.map(([g,n])=>`<div class="row"><div>${g}<div class="bar"><i style="width:${n/gmax*100}%;background:var(--dinner)"></i></div></div><div class="n">${n}회</div></div>`).join("")}
+   <p class="note" style="margin-top:16px">점수는 마라탕, 치킨, 돈까스, 떡볶이, 디저트처럼 학생들이 좋아하는 메뉴 키워드로 매긴 예상치예요. 실제 투표 결과는 아니에요.</p></section></div>`;
+}
+function vFreq(){
+  const f=[...FREQ].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,30),max=f[0]?.n||1;
+  return `<div class="dbar"><h1 class="j">자주 나오는 메뉴</h1></div><p class="note" style="margin-top:-10px">12월 중식과 석식 기준이고, 밥과 김치는 뺐어요.</p>
+  <div class="cols">${f.map(x=>`<div class="row"><div><b>${esc(x.name)}</b> <span class="note">${x.days.map(d=>+d.slice(6)+"일").join(", ")}</span><div class="bar"><i style="width:${x.n/max*100}%"></i></div></div><div class="n">${x.n}회</div></div>`).join("")}</div>`;
+}
+function vSearch(){return `<div class="dbar"><h1 class="j">메뉴 찾기</h1></div><input class="q" id="q" placeholder="예: 돈까스, 떡볶이, 마라" value="${esc(S.q)}" autocomplete="off"><div id="sr" style="margin-top:18px">${results()}</div>`}
+function results(){
+  const q=norm(S.q);if(!q)return '<p class="note">메뉴 이름 일부만 입력해도 찾아요.</p>';
+  const r=[];for(const d of Object.keys(DAYS).sort())for(const m of["조식","중식","석식"])for(const it of DAYS[d][m]||[])if(norm(split(it)[0]).includes(q))r.push({d,m,n:clean(split(it)[0])});
+  const t=today(),fu=r.filter(x=>x.d>=t),pa=r.filter(x=>x.d<t).reverse();
+  const row=x=>`<div class="row click" data-d="${x.d}"><div><b>${short(x.d)}</b> ${x.m}</div><div class="n">${esc(x.n)}</div></div>`;
+  return `<div class="cols"><section><h3 class="j">앞으로 나오는 날 ${fu.length}번</h3>${fu.map(row).join("")||'<p class="note">이번 달에는 더 안 나와요.</p>'}</section><section><h3 class="j">이번 달 지난 날 ${pa.length}번</h3>${pa.map(row).join("")||'<p class="note">아직 안 나왔어요.</p>'}</section></div>`;
+}
+function vSet(){
+  return `<div class="dbar"><h1 class="j">설정</h1></div><div class="cols"><section><h3 class="j">내 알레르기</h3><p class="note">고르면 식판에서 해당 메뉴가 빨간색으로 표시돼요.</p>
+  <div class="chips">${Object.entries(AL).map(([k,v])=>`<button class="chip ${S.myAl.includes(+k)?"on":""}" data-al="${k}">${k}. ${v}</button>`).join("")}</div></section>
+  <section><h3 class="j">최애 메뉴</h3><p class="note">쉼표로 구분해 적으면 나오는 날 ♥가 붙어요.</p><input class="q" id="fav" placeholder="예: 마라, 돈까스" value="${esc(S.fav.join(", "))}">
+  <h3 class="j" style="margin-top:28px">화면</h3><div class="chips"><button class="chip ${S.big?"on":""}" data-a="big">교실 TV용 큰 글씨</button><button class="chip" data-a="fs">전체화면</button></div>
+  <p class="note">켜두면 저녁 7시 30분이 지나면 다음 날 식판으로 넘어가요.</p></section></div>`;
+}
+const V={today:vToday,month:vMonth,hot:vHot,freq:vFreq,search:vSearch,set:vSet};
+function render(){$("#tabs").innerHTML=TABS.map(([k,v])=>`<button class="${S.tab===k?"on":""}" data-t="${k}">${v}</button>`).join("");$("#main").innerHTML=V[S.tab]()}
+function move(n){const d=toD(S.date);d.setDate(d.getDate()+n);S.date=ymd(d);render()}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-t],[data-a],[data-d],[data-al]");if(!t)return;
+  if(t.dataset.t){S.tab=t.dataset.t;render();return}
+  if(t.dataset.d){S.date=t.dataset.d;S.tab="today";render();scrollTo(0,0);return}
+  if(t.dataset.al){const k=+t.dataset.al;S.myAl=S.myAl.includes(k)?S.myAl.filter(x=>x!==k):[...S.myAl,k];st.set("al",S.myAl);render();return}
+  const a=t.dataset.a;e.preventDefault();
+  if(a==="prev")move(-1);else if(a==="next")move(1);else if(a==="home"){S.date=today();render()}
+  else if(a==="nextmeal"){const ks=Object.keys(DAYS).sort().filter(k=>k>S.date&&(DAYS[k]["중식"]||DAYS[k]["석식"]));if(ks.length){S.date=ks[0];render()}}
+  else if(a==="big"){S.big=!S.big;st.set("big",S.big);render()}
+  else if(a==="fs"){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(err){}}
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="q"){S.q=e.target.value;$("#sr").innerHTML=results()}
+  if(e.target.id==="fav"){S.fav=e.target.value.split(",").map(norm).filter(Boolean);st.set("fav",S.fav)}
+});
+document.addEventListener("keydown",e=>{if(S.tab!=="today"||e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)});
+function tick(){const n=new Date();$("#clock").textContent=`${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`}
+let last=defDate();
+setInterval(()=>{tick();const d=defDate();if(d!==last){last=d;if(S.tab==="today"){S.date=d;render()}}},20000);
+tick();render();
+}
+</script>
+</body></html>
